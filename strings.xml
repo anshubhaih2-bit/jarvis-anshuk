@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_desc">Lets JARVIS press the Send button in WhatsApp only after you confirm a message by voice or tap. It does not read your chats.</string>
+</resources>

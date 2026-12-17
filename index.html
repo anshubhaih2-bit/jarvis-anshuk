@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#02060f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="JARVIS"><title>JARVIS – Anshu Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--cy:#19d3ff;--bg:#02070f;--tx:#d6f4ff;--dim:#6b94a8;--ok:#2bff88;--warn:#ffb347;--ln:color-mix(in srgb,var(--cy) 42%,transparent);--gl:color-mix(in srgb,var(--cy) 22%,transparent)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--tx);font:500 16px Rajdhani,system-ui,sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(90% 55% at 50% 38%,#082038,var(--bg) 70%)}
+button{font-family:inherit;color:inherit;cursor:pointer}
+svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.scr{display:none;flex:1;min-height:0;flex-direction:column}
+body[data-s=home] #home,body[data-s=voice] #voice,body[data-s=chat] #chat,body[data-s=apps] #apps,body[data-s=result] #result,body[data-s=system] #system{display:flex}
+.hd{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:12px 10px 6px;text-align:center}
+.hd b{font:700 15px Orbitron;letter-spacing:.2em;color:var(--cy);text-shadow:0 0 10px var(--ln)}
+.ib{width:40px;height:40px;border:0;background:none;font-size:24px;color:var(--tx)}
+.ib.gl{border:1px solid var(--ln);border-radius:10px;color:var(--cy);font-size:20px}
+/* home */
+#home .hd{grid-template-columns:48px 1fr 64px}
+#home h1{margin:0;font:800 27px Orbitron;letter-spacing:.3em;color:var(--cy);text-shadow:0 0 16px var(--ln);padding-left:.3em}
+#home h1+span{display:block;font:500 15px Orbitron;letter-spacing:.35em;margin-top:2px}
+#top{font:700 11px Rajdhani;letter-spacing:.1em;color:var(--ok);display:flex;flex-direction:column;align-items:center;gap:3px}
+#top i{width:26px;height:26px;border:1.5px solid var(--cy);border-radius:7px;transform:rotate(45deg);box-shadow:0 0 10px var(--ln);position:relative}
+#top i:after{content:"";position:absolute;inset:7px;background:var(--cy);border-radius:50%}
+.pn{margin:6px 22px;border:1px solid var(--ln);border-radius:12px;padding:10px 16px;background:#06182a99;box-shadow:inset 0 0 20px var(--gl)}
+.pn p{margin:0 0 4px;font:600 13px Orbitron;letter-spacing:.14em}
+.pn div{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid #19d3ff22;font-size:14px;letter-spacing:.1em}
+.pn em{font-style:normal;color:var(--ok);font-weight:700;font-size:12px}.pn em.no{color:var(--warn)}
+.orbw{flex:1;min-height:0;display:grid;place-items:center;position:relative;margin:4px 0}
+.orbw canvas{pointer-events:none;position:absolute;inset:0;margin:auto;height:100%;max-height:min(88vw,400px);aspect-ratio:1/1;width:auto;max-width:100%}
+.otx{position:absolute;text-align:center;pointer-events:none;font-family:Orbitron;letter-spacing:.3em}
+.otx.t{top:calc(50% - 21vh);}.otx.b{top:calc(50% + 13vh)}
+.otx small{display:block;font-size:13px}.otx big{display:block;font-size:26px;font-weight:700;margin-top:4px}
+.lv{display:flex;align-items:center;gap:12px;margin:0 22px 6px;padding:8px 14px;border:1px solid var(--ln);border-radius:12px;background:#06182a99;cursor:pointer}
+.lv div{flex:1;min-width:0}.lv b{display:block;font:700 13px Orbitron;letter-spacing:.18em;color:var(--tx)}.lv small{display:block;font-size:13px;color:var(--dim);letter-spacing:.04em}
+.lv.on{border-color:var(--cy);box-shadow:0 0 18px var(--gl),inset 0 0 14px var(--gl)}.lv.on b{color:var(--cy)}.lv.on small{color:var(--ok)}
+#act{text-align:center;font:500 15px Orbitron;letter-spacing:.3em;color:var(--cy);padding:4px 0 10px}
+#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 14px}
+#tiles button{border:1px solid var(--ln);border-radius:14px;padding:12px 2px 9px;background:linear-gradient(170deg,#0a2540,#061424);display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px Rajdhani;letter-spacing:.06em;box-shadow:inset 0 0 14px var(--gl)}
+#tiles .i{font-size:34px;color:var(--cy)}
+.bb{height:70px;display:grid;place-items:center;position:relative;margin-top:8px;border-top:1px solid #19d3ff22}
+.mb{width:62px;height:62px;border-radius:50%;border:2px solid var(--cy);background:radial-gradient(#0b3550,#04101c);color:var(--cy);font-size:30px;box-shadow:0 0 18px var(--ln);display:grid;place-items:center;margin-top:-18px}
+/* voice */
+#voice{align-items:center}#voice .hd{width:100%}
+.vo{position:relative;width:min(92vw,420px);aspect-ratio:1;margin-top:20px}
+.vo canvas{width:100%;height:100%}
+.vm{position:absolute;inset:0;display:grid;place-items:center;color:var(--cy);font-size:56px;pointer-events:none}
+.vm span{width:130px;height:130px;border-radius:50%;border:1.5px solid var(--cy);display:grid;place-items:center;box-shadow:0 0 22px var(--ln),inset 0 0 22px var(--gl)}
+body[data-st=listening] .vm span{animation:pu 1.2s ease-in-out infinite}
+@keyframes pu{50%{transform:scale(1.07)}}
+#vt{font:500 20px Orbitron;letter-spacing:.18em;margin-top:26px;color:var(--cy)}
+#vs{color:var(--dim);margin-top:6px;font-size:17px;min-height:24px;text-align:center;padding:0 20px}
+#cancel{margin-top:24px;padding:12px 44px;border:1px solid var(--cy);border-radius:10px;background:#0a2a44;font:700 15px Rajdhani;letter-spacing:.14em;color:var(--tx)}
+/* chat */
+#log{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;align-items:flex-end}.row.u{justify-content:flex-end}
+.av{flex:none;width:38px;height:38px;border:1.5px solid var(--cy);border-radius:50%;box-shadow:0 0 10px var(--ln);position:relative}
+.av:after{content:"";position:absolute;inset:11px;border:1.5px solid var(--cy);border-radius:50%}
+.m{max-width:78%;padding:10px 13px 6px;border:1px solid var(--ln);border-radius:10px;background:#0a2038;font-size:17px;line-height:1.3}
+.m p{margin:0}.m time{display:block;text-align:right;font-size:11px;color:var(--dim);margin-top:4px}
+.m button{margin-top:8px;width:100%;padding:9px;border:1px solid var(--cy);border-radius:8px;background:var(--gl);font:700 15px Rajdhani;letter-spacing:.08em;color:var(--cy)}
+.cin{display:flex;gap:8px;padding:10px 12px}
+.cin div{flex:1;min-width:0;display:flex;border:1px solid var(--ln);border-radius:10px;background:#071a2d}
+#txt{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);padding:13px 14px;font:500 17px Rajdhani}
+#send{background:none;border:0;color:var(--cy);font-size:22px;padding:0 14px}
+.cin .mb{width:50px;height:50px;border-radius:10px;border:1px solid var(--cy);margin:0;font-size:24px}
+/* apps */
+.tb{display:flex;margin:4px 14px 0;border-bottom:1px solid #19d3ff33}
+.tb button{background:none;border:0;padding:10px 12px;font:600 13px Rajdhani;letter-spacing:.1em;color:var(--dim)}
+.tb button.on{color:var(--cy);box-shadow:inset 0 -2px var(--cy)}
+#al,#sl{flex:1;overflow-y:auto;padding:8px 14px}
+.ar{display:flex;align-items:center;gap:14px;padding:9px 8px;border-bottom:1px solid #19d3ff1a}
+.ic{flex:none;width:34px;height:34px;border-radius:9px;background:#0f3150 center/cover;display:grid;place-items:center;font:700 16px Orbitron;color:var(--cy)}
+.ar span{flex:1;font-size:17px}
+.ar .ic{flex:none}
+.pl{width:30px;height:30px;border-radius:50%;border:1px solid var(--cy);background:#0a2a44;color:var(--cy);font-size:13px}
+.hint{color:var(--dim);padding:20px 8px}
+.mf{padding:6px 0 12px;border-bottom:1px solid #19d3ff33;margin-bottom:4px}.mf p{margin:0 0 10px;color:var(--dim);font-size:14px}.mf small{display:block;color:var(--dim);font-size:13px;margin-top:8px}
+.mf input{width:100%;margin:0 0 8px;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:#071a2d;color:var(--tx);font:500 16px Rajdhani,system-ui,sans-serif;outline:0}
+.mf button{width:100%;padding:11px;border:1px solid var(--cy);border-radius:10px;background:#0a2a44;color:var(--cy);font:700 14px Orbitron;letter-spacing:.12em}
+/* result */
+#result{align-items:center;text-align:center}#result .hd{width:100%}
+.ck{width:min(72vw,280px);aspect-ratio:1;position:relative;margin-top:30px;border:2px solid var(--ln);border-radius:50%;box-shadow:0 0 40px var(--gl),inset 0 0 40px var(--gl);display:grid;place-items:center}
+.ck:before{content:"";position:absolute;inset:14%;border:3px dashed var(--ln);border-radius:50%;animation:sp 12s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ck svg{width:46%;color:var(--ok);fill:none;stroke:currentColor;stroke-width:3;filter:drop-shadow(0 0 10px var(--ok))}
+#result h2{font:600 19px Orbitron;letter-spacing:.14em;color:var(--ok);margin:34px 0 6px}
+#rt{color:var(--tx);font-size:18px;padding:0 20px}
+#rback{margin-top:30px;padding:13px 40px;border:1px solid var(--ln);border-radius:10px;background:#0a2a44;font:700 15px Orbitron;letter-spacing:.14em;color:var(--cy)}
+/* system */
+.sr{display:flex;align-items:center;gap:14px;padding:12px 6px;border-bottom:1px solid #19d3ff1a}
+.sr .g{flex:none;width:36px;height:36px;border:1px solid var(--ln);border-radius:50%;display:grid;place-items:center;color:var(--cy);font-size:17px}
+.sr div{flex:1}.sr b{display:block;font-weight:600;font-size:17px}.sr small{color:var(--dim);font-size:14px}
+.sw{flex:none;width:48px;height:26px;border-radius:13px;background:#1a3144;border:0;position:relative}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--cy)}.sw.on:after{left:25px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;background:#0a2a44;border:1px solid var(--cy);border-radius:10px;padding:10px 16px;max-width:86vw;text-align:center;transition:.25s;pointer-events:none;z-index:5}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* Live-mode bottom sheet (small Gemini-style panel) */
+#sx{display:none;text-align:center;padding:0 18px;font-size:18px;line-height:1.25;min-height:46px;max-height:74px;overflow:hidden;color:var(--tx)}
+#sclose{display:none;position:absolute;top:6px;right:8px;z-index:3}
+body[data-sheet]{border-radius:22px 22px 0 0;border-top:1px solid var(--ln);box-shadow:0 -10px 30px #000b;background:linear-gradient(#0a2a46,#02070f 75%);padding-top:12px}
+body[data-sheet]:before{content:"";position:absolute;top:6px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--ln)}
+body[data-sheet] #home .hd,body[data-sheet] .pn,body[data-sheet] .otx,body[data-sheet] #tiles,body[data-sheet] .bb,body[data-sheet] .lv{display:none}
+body[data-sheet] #sx,body[data-sheet] #sclose{display:block}
+body[data-sheet] #act{padding:0 0 12px}
+@media(max-height:780px){.otx.t{top:2px}.otx.b{top:auto;bottom:2px}.otx small{font-size:11px}.otx big{font-size:20px;margin-top:2px}.pn{margin:2px 22px;padding:6px 16px}.pn div{padding:3px 0}.lv{padding:6px 14px}#act{padding:2px 0 6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body data-s="home" data-st="idle">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10.5h.1M12 10.5h.1M15 10.5h.1"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+</defs></svg>
+
+<section class="scr" id="home">
+<div class="hd"><button class="ib" data-go="system" aria-label="Menu">☰</button><div><h1>J.A.R.V.I.S</h1><span>ANSHU EDITION</span></div><div id="top"><i></i><span id="topt">ONLINE</span></div></div>
+<div class="pn"><p>SYSTEM STATUS</p><div>VOICE ENGINE<em id="sv">ONLINE</em></div><div>AI BRAIN<em id="sb">ONLINE</em></div><div>MOBILE CONTROL<em id="sm">ONLINE</em></div></div>
+<div class="orbw" id="orbw"><canvas id="orb" width="600" height="600"></canvas>
+<div class="otx t"><small>HELLO</small><big id="hn">ANSHU</big></div><div class="otx b"><small>JARVIS IS</small><small style="color:var(--cy)">READY</small></div></div>
+<div class="lv" id="lv" role="switch" aria-checked="false" tabindex="0"><div><b>LIVE MODE</b><small id="lvs">OFF</small></div><button class="sw" id="lvsw" aria-label="Live mode" tabindex="-1"></button></div>
+<button class="ib" id="sclose" aria-label="Close">✕</button><div id="sx"></div>
+<div id="act">TAP TO ACTIVATE</div>
+<div id="tiles"><button data-go="chat"><svg class="i"><use href="#i-chat"/></svg>AI CHAT</button><button data-go="apps"><svg class="i"><use href="#i-grid"/></svg>APP CONTROL</button><button id="tcam"><svg class="i"><use href="#i-cam"/></svg>CAMERA</button><button data-go="system"><svg class="i"><use href="#i-gear"/></svg>SYSTEM</button></div>
+<div class="bb"><button class="mb" id="mic" aria-label="Microphone"><svg class="i"><use href="#i-mic"/></svg></button></div>
+</section>
+
+<section class="scr" id="voice">
+<div class="hd"><button class="ib" id="vb" aria-label="Back">←</button><b id="vtt">VOICE LISTENING</b><button class="ib gl" data-go="system" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></button></div>
+<div class="vo"><canvas id="orb2" width="600" height="600"></canvas><div class="vm"><span><svg class="i"><use href="#i-mic"/></svg></span></div></div>
+<div id="vt">I'M LISTENING…</div><div id="vs">Speak now</div><button id="cancel">✕ CANCEL</button>
+</section>
+
+<section class="scr" id="chat">
+<div class="hd"><button class="ib" data-go="home" aria-label="Back">←</button><b>AI CHAT</b><button class="ib" id="clr" aria-label="Clear chat">⋮</button></div>
+<div id="log" aria-live="polite"></div>
+<div class="cin"><div><input id="txt" placeholder="Type a message…" autocomplete="off" enterkeyhint="send"><button id="send" aria-label="Send">➤</button></div><button class="mb" id="mic2" aria-label="Microphone"><svg class="i"><use href="#i-mic"/></svg></button></div>
+</section>
+
+<section class="scr" id="apps">
+<div class="hd"><button class="ib" data-go="home" aria-label="Back">←</button><b>APP CONTROL</b><span></span></div>
+<div class="tb"><button id="t1" class="on">INSTALLED APPS</button><button id="t2">QUICK ACTIONS</button></div>
+<div id="al"></div>
+</section>
+
+<section class="scr" id="result">
+<div class="hd"><button class="ib" data-go="home" aria-label="Back">←</button><b>COMMAND RESULT</b><span></span></div>
+<div class="ck"><svg viewBox="0 0 24 24"><use href="#i-ok"/></svg></div>
+<h2>COMMAND EXECUTED</h2><div id="rt"></div><button id="rback" data-go="home">BACK TO HOME</button>
+</section>
+
+<section class="scr" id="system">
+<div class="hd"><button class="ib" data-go="home" aria-label="Back">←</button><b>SYSTEM</b><span></span></div>
+<div id="sl"></div>
+</section>
+<div id="toast"></div>
+
+<script>
+/* ---- Runtime environment detection ----
+   Three possible modes, decided by what is REALLY there (nothing is faked or hidden with CSS):
+   'apk'     : running inside the JARVIS native Android app. The Kotlin bridge (window.Native) exists and answers.
+   'wrapper' : an Android WebView with NO JARVIS bridge (e.g. an APK made by FreeWebToAPK / any generic URL-to-APK tool).
+               The page cannot reach microphone / installed apps / calls from there.
+   'browser' : a normal browser (Netlify, GitHub Pages, desktop, mobile Chrome). */
+const ENV=(()=>{
+  let bridge=false,ver=0,n=null;
+  try{n=window.Native;}catch(e){}
+  try{
+    if(n&&typeof n.getApps==='function'&&typeof n.listen==='function'&&typeof n.permStatus==='function'){
+      bridge=true;
+      try{if(typeof n.bridgeVersion==='function')ver=n.bridgeVersion()|0;}catch(e){}   // handshake: the native side answers
+    }
+  }catch(e){bridge=false;}
+  const ua=navigator.userAgent||'';
+  const wv=/Android/i.test(ua)&&(/;\s*wv\)/.test(ua)||(/Version\/\d+\.\d+/.test(ua)&&/Chrome\//.test(ua)));
+  return {bridge:bridge,ver:ver,wrapper:!bridge&&wv,mode:bridge?'apk':(wv?'wrapper':'browser')};
+})();
+ENV.pwa=!!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true);
+window.JARVIS_ENV=ENV;
+const $=id=>document.getElementById(id),NB=ENV.bridge?window.Native:undefined,hasDev=/[\u0900-\u097F]/;
+/* texts shown only when the native bridge is missing */
+function micMsg(SR){
+  if(ENV.wrapper)return NOBR.mic0;
+  if(location.protocol==='file:'||!window.isSecureContext)return 'The microphone needs a secure https:// link. Open JARVIS from its Netlify/GitHub Pages address, or type your command here.';
+  if(!SR)return 'This browser has no speech recognition. Open JARVIS in Chrome (Android or desktop) or Safari, or type your command here.';
+  return NOBR.mic0;
+}
+const NOBR={
+  perms:ENV.wrapper?'This APK is a plain WebView wrapper without the JARVIS native bridge. Calls, SMS, contacts, WiFi, Bluetooth and "Hey Jarvis" need the JARVIS Android project build.':'Calls, SMS and WhatsApp open your phone\u2019s own screens. WiFi/Bluetooth switches and background "Hey Jarvis" are not possible in a browser',
+  permsToast:ENV.wrapper?'Native bridge not found. Build the APK from the JARVIS Android project (see README).':'In a browser JARVIS opens your phone\u2019s own call, SMS and WhatsApp screens. WiFi/Bluetooth switches and background "Hey Jarvis" are not possible here.',
+  apps:ENV.wrapper?'Native bridge not found: this APK cannot see installed apps':'Add the apps you use, then open them by tap or voice',
+  appsToast:ENV.wrapper?'This APK is a plain WebView wrapper with no JARVIS native bridge, so it cannot see installed apps. Build the APK from the JARVIS Android project (see README).':'A browser cannot see your installed apps. Use the Android APK for full app control.',
+  list:ENV.wrapper?'This APK has no JARVIS native bridge, so the installed-app list is unavailable. Use Quick Actions, or build the APK from the JARVIS Android project.':'The installed-app list works in the Android APK. Use Quick Actions here.',
+  mic0:ENV.wrapper?'Mic is not available: this APK is a plain WebView wrapper without the JARVIS native bridge. Build the APK from the JARVIS Android project, or type your command here.':'Mic needs an https:// link. Host this file on GitHub Pages or Netlify, or type your command here.'
+};
+const SHEET=!!(NB&&NB.isSheet&&NB.isSheet());
+if(SHEET){document.body.dataset.sheet='1';document.documentElement.style.background='transparent';}
+const sx=t=>{if(SHEET)$('sx').textContent=t;};
+/* Lock screen: while the phone is locked JARVIS can only CALL and send SMS. Everything else asks you to unlock. */
+const locked=()=>!!(NB&&NB.isLocked&&NB.isLocked());
+const LOCKMSG=hi=>hi?'फ़ोन लॉक है। अभी मैं सिर्फ़ कॉल और मैसेज कर सकता हूँ। बाकी काम के लिए फ़ोन अनलॉक करें।':'The phone is locked. I can only make calls and send messages right now. Unlock it for anything else.';
+const YES=/^(yes|yeah|yep|haan|han|ha|send|send it|bhejo|bhej do|bhej de|ok|okay|kar do|हाँ|हां|हा|भेजो|भेज दो|ठीक है)\s*[.!]?$/i,NO=/^(no|nope|nahi|nahin|cancel|mat bhejo|rehne do|नहीं|नही|रहने दो|मत भेजो)\s*[.!]?$/i;
+const cfg=Object.assign({speed:1,voiceFb:true,haptic:true,auto:false,theme:0,pers:0,lang:1,live:false,liveWake:false},JSON.parse(localStorage.jcfg2||'{}'));
+const saveCfg=()=>localStorage.jcfg2=JSON.stringify(cfg);
+let NAME=localStorage.jn||'Anshu',mem=JSON.parse(localStorage.jm||'[]');const saveMem=()=>localStorage.jm=JSON.stringify(mem);
+const LANGS=[{c:'en-IN',n:'English (India)'},{c:'hi-IN',n:'हिन्दी (भारत)'}];
+const THEMES=[['Futuristic Blue','#19d3ff'],['Arc Green','#2bff88'],['Gold Suit','#ffc533']],SP=[.8,1,1.25],SPN=['Slow','Normal','Fast'],PERS=['JARVIS Personality','Friendly'];
+let state='idle',amp=0,listening=false,screen='home',lastVoice=false,cy='#19d3ff',t=0,curSpeech='',lastSpeakEnd=0,sess=false,quiet=0,errN=0,pendingSms=null;
+const log=$('log');
+const ERR={'not-allowed-web':'Microphone is blocked for this page. Allow it in Chrome site settings.','not-allowed':'Microphone permission is blocked. Allow it in Android Settings → Apps → JARVIS → Permissions.','network':'Speech recognition needs internet on this phone. You can still type commands.','unavailable':'Speech recognition is not available. Install or enable the Google app and try again.'};
+const greet=()=>cfg.pers?'Hey '+NAME+'! JARVIS is ready when you are.':'Hello '+NAME+', JARVIS is ready.';
+
+/* ---- helpers ---- */
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3200);}
+function go(s){if(SHEET&&s!=='home')s='home';screen=s;document.body.dataset.s=s;if(s==='apps')drawApps();if(s==='system')renderSys();if(s==='chat')log.scrollTop=log.scrollHeight;}
+function applyTheme(){cy=THEMES[cfg.theme][1];document.documentElement.style.setProperty('--cy',cy);}
+function status(){
+  const on=navigator.onLine,sr=NB||window.SpeechRecognition||window.webkitSpeechRecognition;
+  const set=(id,v,ok)=>{const e=$(id);e.textContent=v;e.className=ok?'':'no';};
+  set('sv',sr?'ONLINE':'OFFLINE',sr);set('sb',on?'ONLINE':'OFFLINE',on);set('sm',NB?'ONLINE':ENV.wrapper?'NO BRIDGE':ENV.pwa?'WEB APP':'BROWSER',NB);
+  $('topt').textContent=on?'ONLINE':'OFFLINE';$('topt').style.color=on?'var(--ok)':'var(--warn)';
+  $('hn').textContent=NAME.toUpperCase();
+}
+function setState(s){
+  state=s;document.body.dataset.st=s;
+  const m={idle:["I'M LISTENING…",'Speak now'],listening:["I'M LISTENING…",'Speak now'],thinking:['PROCESSING…',''],speaking:['SPEAKING…','']}[s];
+  $('vt').textContent=m[0];if(s!=='listening'||!$('vs').textContent)$('vs').textContent=m[1];
+  $('act').textContent={idle:'TAP TO ACTIVATE',listening:'LISTENING…',thinking:'PROCESSING…',speaking:'SPEAKING…'}[s];
+}
+function stopTalk(){NB?NB.stopSpeak():window.speechSynthesis&&speechSynthesis.cancel();setState('idle');}
+
+/* ---- orb ---- */
+function arcs(g,C,r,w,list,rot,a){g.lineWidth=w;g.strokeStyle=cy;g.globalAlpha=a;list.forEach(([s,l])=>{g.beginPath();g.arc(C,C,r,rot+s,rot+s+l);g.stroke();});g.globalAlpha=1;}
+function frame(){
+  t+=.016;amp+=({idle:.14,listening:.6,thinking:.35,speaking:.85}[state]-amp)*.06;
+  [$('orb'),$('orb2')].forEach(cv=>{
+    if(!cv.offsetParent)return;
+    const g=cv.getContext('2d'),C=300;g.clearRect(0,0,600,600);
+    const gr=g.createRadialGradient(C,C,60,C,C,295);gr.addColorStop(0,'rgba(10,60,90,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=gr;g.beginPath();g.arc(C,C,295,0,7);g.fill();
+    g.shadowColor=cy;g.shadowBlur=14;g.setLineDash([]);
+    arcs(g,C,284,2,[[0,6.283]],0,.5);
+    arcs(g,C,262,5,[[0,1.2],[1.6,1.2],[3.2,1.2],[4.8,1.2]],t*.3,.55);
+    arcs(g,C,236,11,[[0,1.5],[3.4,.8]],-t*(state==='thinking'?2.4:.7),.95);
+    g.setLineDash([3,9]);arcs(g,C,208,3,[[0,6.283]],t*.5,.8);g.setLineDash([]);
+    arcs(g,C,184,2,[[0,6.283]],0,.6);
+    g.fillStyle=cy;const side=cv.id==='orb2';
+    for(let i=-36;i<=36;i++){if(side&&Math.abs(i)<22)continue;
+      const k=1-Math.abs(i)/40,h=3+(Math.sin(i*.6+t*8)*.5+.5)*(Math.sin(i*1.7-t*5)*.3+.7)*k*amp*150;
+      g.fillRect(C+i*4.6-1,C-h/2,2.2,h);}
+    g.shadowBlur=0;
+  });
+  requestAnimationFrame(frame);
+}
+
+/* ---- chat + speech ---- */
+function bubble(text,cls,btn){
+  const d=document.createElement('div');d.className='m';const p=document.createElement('p');p.textContent=text;d.appendChild(p);
+  if(btn){const b=document.createElement('button');b.textContent=btn.label;b.onclick=btn.fn;d.appendChild(b);}
+  const tm=document.createElement('time');tm.textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});d.appendChild(tm);
+  const w=document.createElement('div');w.className='row '+cls;if(cls==='j')w.innerHTML='<i class="av"></i>';w.appendChild(d);
+  log.appendChild(w);log.scrollTop=log.scrollHeight;
+}
+function say(text,btn){
+  sx(text);
+  pendingSms=(btn&&btn.label==='SEND SMS')?{fn:btn.fn,t:Date.now()}:null;
+  if(screen==='voice')go('chat');
+  bubble(text,'j',btn);
+  if(cfg.voiceFb)speak(text);else{setState('idle');if(act())liveNext(450);}
+}
+function after(){lastSpeakEnd=Date.now();if(act()){liveNext(450);return;}if(cfg.auto&&lastVoice&&screen==='chat')setTimeout(listen,500);}
+function speak(text){
+  const clean=text.replace(/https?:\S+/g,'').slice(0,260),hi=hasDev.test(text);
+  curSpeech=clean;
+  if(NB){NB.speak(clean,hi?'hi-IN':'en-IN',cfg.speed);return;}
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean);u.lang=hi?'hi-IN':'en-IN';u.rate=cfg.speed;u.pitch=.9;
+  u.onstart=()=>setState('speaking');u.onend=u.onerror=()=>{setState('idle');after();};speechSynthesis.speak(u);
+}
+function showResult(msg){sx(msg);$('rt').textContent=msg;go('result');setState('idle');}
+function opened(name){showResult(name+' has been opened');if(cfg.voiceFb)speak('Opening '+name+'.');}
+function launch(a){
+  if(!NB)return launchWeb(a);
+  let ok=NB.openApp(a.pkg||'',a.label,a.i||'');
+  if(!ok&&a.url){NB.openUrl(a.url);ok=true;}
+  if(ok)opened(a.label);else say(a.label+' is not installed on this phone.');
+}
+
+/* ---- voice input ---- */
+let rec=null;
+function listen(){
+  if(NB){if(listening){NB.stopListening();return;}NB.stopSpeak();$('vs').textContent='Speak now';if(!liveStay())go('voice');NB.listen(LANGS[cfg.lang].c);return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR||location.protocol==='file:'||!window.isSecureContext){go('chat');toast(micMsg(SR));return;}
+  if(listening){rec.stop();return;}
+  window.speechSynthesis&&speechSynthesis.cancel();$('vs').textContent='Speak now';if(!liveStay())go('voice');
+  rec=new SR();rec.lang=LANGS[cfg.lang].c;rec.interimResults=true;let fin='';
+  rec.onstart=()=>{listening=true;setState('listening');};
+  rec.onresult=e=>{let s='';for(const r of e.results){s+=r[0].transcript;if(r.isFinal)fin=s;}$('vs').textContent=s||'Speak now';};
+  rec.onerror=e=>window.onNative('error',e.error==='not-allowed'?'not-allowed-web':e.error==='network'?'network':'no-speech');
+  rec.onend=()=>{const was=listening;listening=false;if(fin)handle(fin,true);else if(act()){setState('idle');liveNext(500);}else if(was&&screen==='voice'){go('home');setState('idle');}};
+  try{rec.start();}catch(_){go('home');}
+}
+window.onNative=(k,v)=>{
+  if(k==='state'){listening=true;if(state!=='speaking')setState('listening');}
+  else if(k==='partial'){if(state==='speaking'&&act()){if(isEcho(v))return;stopTalk();setState('listening');}$('vs').textContent=v;sx(v);}
+  else if(k==='final'){listening=false;if(act()&&liveFinal(v))return;sx(v);handle(v,true);}
+  else if(k==='error'){listening=false;if(act()&&liveErr(v))return;setState('idle');const was=screen==='voice',m=ERR[v]||ERR.unavailable;
+    if(v==='no-speech'){if(was)go('home');toast("I didn't hear anything. Tap the mic and try again.");}
+    else if(was){go('chat');bubble(m,'j');}
+    else toast(m);}
+  else if(k==='rms')amp=Math.max(amp,Math.min(.9,parseFloat(v)/12));
+  else if(k==='speakStart'){setState('speaking');if(act())setTimeout(bargeStart,250);}
+  else if(k==='speakEnd'){if(listening)setState('listening');else if(state!=='listening')setState('idle');after();}
+  else if(k==='contacts')gotContacts(v);
+  else if(k==='wake')onWake(v);
+  else if(k==='setup'){if(setupStep==='runtime')setupNext();}
+  else if(k==='locked'){say(LOCKMSG(false));}
+  else if(k==='pause'){fg=false;listening=false;if(NB&&sess){sess=false;screenOn(false);liveUI();}if(state==='listening')setState('idle');}
+  else if(k==='resume'){fg=true;syncLive();if(setupStep&&setupStep!=='runtime')setTimeout(setupNext,400);if(screen==='system')setTimeout(renderSys,200);}
+  else if(k==='permResult'){try{const r=JSON.parse(v),n=PNAME[r.key]||'Permission';
+    if(r.granted)toast(n+' allowed.');
+    else if(r.blocked){toast(n+' is blocked. Opening App settings: tap Permissions and allow it.');setTimeout(()=>NB.openAppSettings(),1200);}
+    else toast(n+' was not allowed.');}catch(_){}
+    if(screen==='system')renderSys();}
+  else if(k==='wakeState')wakeState(v);
+  else if(k==='permDenied')permDenied(v);
+  else if(k==='cmd'){try{cmdDone(JSON.parse(v));}catch(_){}}
+};
+$('cancel').onclick=$('vb').onclick=()=>{if(NB)NB.cancelListening();else if(rec)try{rec.abort();}catch(_){}listening=false;setState('idle');go('home');};
+
+/* ---- brain (commands) ---- */
+/* ---------- App launching ---------- */
+const APPS=[
+ {n:['camera','कैमरा','कैमरे'],label:'Camera',pkg:'com.sec.android.app.camera',i:'android.media.action.STILL_IMAGE_CAMERA'},
+ {n:['settings','setting','सेटिंग','सेटिंग्स'],label:'Settings',pkg:'com.android.settings',i:'android.settings.SETTINGS'},
+ {n:['clock','alarm','घड़ी','अलार्म','घडी'],label:'Clock',pkg:'com.sec.android.app.clockpackage',i:'android.intent.action.SHOW_ALARMS'},
+ {n:['calculator','कैलकुलेटर'],label:'Calculator',pkg:'com.sec.android.app.popupcalculator'},
+ {n:['phone','dialer','dial','फोन','डायलर'],label:'Phone',url:'tel:',pkg:'com.samsung.android.dialer'},
+ {n:['messages','sms','मैसेज','संदेश'],label:'Messages',url:'sms:',pkg:'com.samsung.android.messaging'},
+ {n:['gallery','गैलरी'],label:'Gallery',pkg:'com.sec.android.gallery3d'},
+ {n:['photos','फोटोज'],label:'Google Photos',pkg:'com.google.android.apps.photos'},
+ {n:['contacts','कॉन्टैक्ट','संपर्क'],label:'Contacts',pkg:'com.samsung.android.app.contacts'},
+ {n:['calendar','कैलेंडर'],label:'Calendar',pkg:'com.samsung.android.calendar'},
+ {n:['files','my files','फाइल','फाइल्स'],label:'My Files',pkg:'com.sec.android.app.myfiles'},
+ {n:['whatsapp','व्हाट्सएप','व्हाट्सऐप','वॉट्सऐप','व्हाट्सअप'],label:'WhatsApp',url:'whatsapp://send',pkg:'com.whatsapp'},
+ {n:['youtube','यूट्यूब','यू ट्यूब'],label:'YouTube',url:'vnd.youtube://',pkg:'com.google.android.youtube'},
+ {n:['instagram','इंस्टाग्राम'],label:'Instagram',url:'instagram://app',pkg:'com.instagram.android'},
+ {n:['facebook','फेसबुक'],label:'Facebook',url:'fb://feed',pkg:'com.facebook.katana'},
+ {n:['telegram','टेलीग्राम'],label:'Telegram',url:'tg://',pkg:'org.telegram.messenger'},
+ {n:['spotify','स्पॉटिफाई'],label:'Spotify',url:'spotify:',pkg:'com.spotify.music'},
+ {n:['maps','map','मैप','मैप्स','नक्शा'],label:'Maps',url:'geo:0,0?q=',pkg:'com.google.android.apps.maps'},
+ {n:['gmail','जीमेल','email','ईमेल'],label:'Gmail',url:'mailto:',pkg:'com.google.android.gm'},
+ {n:['chrome','क्रोम','browser','ब्राउज़र'],label:'Chrome',url:'https://www.google.com',pkg:'com.android.chrome'},
+ {n:['play store','playstore','प्ले स्टोर'],label:'Play Store',url:'market://search?q=',pkg:'com.android.vending'},
+ {n:['phonepe','फोनपे'],label:'PhonePe',pkg:'com.phonepe.app'},
+ {n:['google pay','gpay','जीपे'],label:'Google Pay',pkg:'com.google.android.apps.nbu.paisa.user'},
+ {n:['drive','ड्राइव'],label:'Google Drive',pkg:'com.google.android.apps.docs'},
+ {n:['twitter','ट्विटर'],label:'X (Twitter)',url:'twitter://timeline',pkg:'com.twitter.android'},
+ {n:['snapchat','स्नैपचैट'],label:'Snapchat',url:'snapchat://',pkg:'com.snapchat.android'},
+ {n:['linkedin','लिंक्डइन','लिंकडिन'],label:'LinkedIn',url:'linkedin://',pkg:'com.linkedin.android'},
+ {n:['reddit','रेडिट'],label:'Reddit',url:'reddit://',pkg:'com.reddit.frontpage'},
+ {n:['netflix','नेटफ्लिक्स'],label:'Netflix',url:'nflx://',pkg:'com.netflix.mediaclient'},
+ {n:['paytm','पेटीएम'],label:'Paytm',url:'paytmmp://',pkg:'net.one97.paytm'},
+ {n:['flipkart','फ्लिपकार्ट'],label:'Flipkart',url:'flipkart://',pkg:'com.flipkart.android'},
+ {n:['amazon','अमेज़न','अमेजन'],label:'Amazon',url:'amzn://',pkg:'in.amazon.mShop.android.shopping'},
+ {n:['swiggy','स्विगी'],label:'Swiggy',url:'swiggy://',pkg:'in.swiggy.android'},
+ {n:['zomato','ज़ोमैटो','जोमैटो'],label:'Zomato',url:'zomato://',pkg:'com.application.zomato'},
+ {n:['hotstar','हॉटस्टार'],label:'Hotstar',url:'hotstar://',pkg:'in.startv.hotstar'},
+ {n:['zoom','ज़ूम','जूम'],label:'Zoom',url:'zoomus://',pkg:'us.zoom.videomeetings'},
+ {n:['truecaller','ट्रूकॉलर'],label:'Truecaller',pkg:'com.truecaller'},
+ {n:['google','गूगल'],label:'Google',pkg:'com.google.android.googlequicksearchbox',url:'https://www.google.com'}
+];
+function launchWeb(a,note){
+  const cap=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AppLauncher;
+  const go=()=>{
+    if(cap){cap.openUrl({url:a.pkg}).catch(()=>a.url&&cap.openUrl({url:a.url}).catch(()=>{}));return;}
+    if(!a.url&&!/Android/i.test(navigator.userAgent)){toast('Opening phone apps and settings works on an Android phone.');return;}
+    const u=a.i?'intent:#Intent;action='+a.i+';end':a.url?a.url:'intent://#Intent;package='+a.pkg+';S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id='+a.pkg)+';end';
+    location.href=u;   // if the app is not installed, Android sends you to its Play Store page
+  };
+  say(note||'Opening '+a.label+'.',{label:'OPEN '+a.label.toUpperCase(),fn:go});
+  setTimeout(go,700);
+}
+const DV={'क':'k','ख':'k','ग':'g','घ':'g','च':'k','छ':'k','ज':'j','झ':'j','ट':'t','ठ':'t','ड':'d','ढ':'d','ण':'n','त':'t','थ':'t','द':'d','ध':'d','न':'n','प':'p','फ':'f','ब':'b','भ':'b','म':'m','य':'y','र':'r','ल':'l','व':'w','श':'s','ष':'s','स':'s'};
+function skel(x){let o='';for(const ch of x.toLowerCase()){
+  if(DV[ch])o+=DV[ch];
+  else if(/[a-z]/.test(ch)&&!/[aeiouh]/.test(ch))o+={c:'k',q:'k',v:'w',z:'j',x:'ks'}[ch]||ch;}
+  return o.replace(/(.)\1+/g,'$1');}
+function lev(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];}for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[a.length][b.length];}
+const norm=x=>x.toLowerCase().replace(/[\u093c\u0901\u0902\u200b-\u200d]/g,'').replace(/[\s\-_.'’]/g,'');
+const tol=a=>a.length<=5?1:2;
+function findApp(s){
+  const k=norm(s);let best=null,len=0;
+  for(const a of APPS)for(const n of a.n){const nk=norm(n);if(k.includes(nk)&&nk.length>len){best=a;len=nk.length;}}
+  if(best||!OPEN.test(s))return best;
+  const w=s.toLowerCase().replace(OPEN,' ').split(/\s+/).filter(Boolean),cands=[];
+  for(let i=0;i<w.length;i++){cands.push(w[i]);if(w[i+1])cands.push(w[i]+w[i+1]);}
+  let bd=9;
+  for(const c of cands){const sk=skel(c);if(sk.length<3)continue;
+    for(const a of APPS)for(const n of a.n){const as=skel(n);if(as.length<3)continue;const d=lev(sk,as);if(d<=tol(as)&&d<bd){bd=d;best=a;}}}
+  return best;
+}
+function fuzzyInstalled(nm){
+  if(!NB)return null;if(!allApps)allApps=JSON.parse(NB.getApps());
+  const sk=skel(nm);if(sk.length<3)return null;let best=null,bd=9;
+  for(const a of allApps){const as=skel(a.l);if(as.length<3)continue;const d=lev(sk,as);if(d<=tol(as)&&d<bd){bd=d;best=a;}}
+  return best;
+}
+
+/* ---------- Command brain ---------- */
+const OPEN=/\b(open|launch|start|run|go to|khol|kholo|kholna|chalao|chalu|shuru)\b|खोल|चालू|शुरू|चला|ओपन/;
+const jokes=['Why did the programmer quit? He did not get arrays.','I would tell you a UDP joke, but you might not get it.','There are ten kinds of people: those who understand binary and those who do not.'];
+const hindiJ=['टीचर: तुम लेट क्यों आए? छात्र: सर, बोर्ड पर लिखा था स्कूल आगे धीरे चलें।'];
+function say2(en,hi,hindi){say(hindi?hi:en);}
+async function route0(raw){
+  const s=raw.toLowerCase().trim(),hi=hasDev.test(raw);
+  if(!s)return;
+  if(/\b(hello|hi|hey|jarvis)\b$|^(hello|hi|hey)\b|नमस्ते|हेलो/.test(s)&&s.length<22)return say2('Hello Anshu, JARVIS is ready.','नमस्ते अंशु, जार्विस तैयार है।',hi);
+  if(/who are you|your name|तुम कौन|तुम्हारा नाम|आपका नाम/.test(s))return say2('I am JARVIS, Anshu Edition. Your personal assistant.','मैं जार्विस हूँ, अंशु एडिशन। आपका निजी सहायक।',hi);
+  if(/how are you|कैसे हो|कैसी हो/.test(s))return say2('All systems operational, Anshu.','सभी सिस्टम ठीक हैं, अंशु।',hi);
+  if(/thank|शुक्रिया|धन्यवाद/.test(s))return say2('Always at your service.','हमेशा आपकी सेवा में।',hi);
+  if(/weather|mausam|मौसम|वेदर|temperature|तापमान|barish|बारिश/.test(s))return weather(hi);
+  if(/what time|the time|current time|time now|time kya|टाइम|समय|कितने बजे|kitne baje|samay/.test(s)){const d=new Date();return say(hi?'अभी '+d.toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'})+' हुए हैं।':'It is '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+'.');}
+  if(/what('s| is)?( the)? date|today'?s date|what day|which day|tarikh|tareekh|तारीख|तारिख|आज कौन|आज का दिन|aaj kaun|डेट/.test(s)){const d=new Date();return say(hi?'आज '+d.toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' है।':'Today is '+d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.');}
+  if(/battery|बैटरी/.test(s)){if(!navigator.getBattery)return say('Battery status is not available in this browser.');const b=await navigator.getBattery();const p=Math.round(b.level*100);return say(hi?'बैटरी '+p+' प्रतिशत है'+(b.charging?', चार्जिंग चालू है।':'।'):'Battery is at '+p+' percent'+(b.charging?' and charging.':'.'));}
+  if(/joke|चुटकुला|जोक/.test(s))return say(hi?hindiJ[0]:jokes[Math.floor(Math.random()*jokes.length)]);
+  if(/stop|quiet|चुप|रुको/.test(s)){stopTalk();return;}
+  // calculator
+  const mathS=s.replace(/plus|जोड़|और/g,'+').replace(/minus|घटा/g,'-').replace(/times|multiplied by|into|गुणा/g,'*').replace(/divided by|by|भाग/g,'/').replace(/x/g,'*');
+  const mm=mathS.match(/(-?\d+(?:\.\d+)?(?:\s*[+\-*\/]\s*-?\d+(?:\.\d+)?)+)/);
+  if(mm&&/calc|what|kitna|कितना|कैल|=|\d/.test(s)&&!/call|कॉल/.test(s)){
+    try{const e=mm[1].replace(/\s/g,'');if(/^[\d.+\-*\/]+$/.test(e)){const r=Function('"use strict";return ('+e+')')();if(isFinite(r))return say((hi?'उत्तर है ':'The answer is ')+Math.round(r*1e6)/1e6+'.');}}catch(_){}
+  }
+  // call a number
+  const cm=s.replace(/\s/g,'').match(/(?:call|dial|कॉल)(\+?\d{6,13})/);
+  if(cm)return say('Dialling '+cm[1]+'.',{label:'DIAL '+cm[1],fn:()=>location.href='tel:'+cm[1]});
+  // search / play
+  let q=s.match(/(?:play|चला|बजा)\s+(.+?)(?:\s+on youtube|\s+यूट्यूब पर)?$/);
+  if(q&&/youtube|यूट्यूब|play|बजा/.test(s)&&!findApp(s.replace(q[1],''))){const u='https://www.youtube.com/results?search_query='+encodeURIComponent(q[1]);return say('Searching YouTube for '+q[1]+'.',{label:'OPEN YOUTUBE',fn:()=>location.href=u});}
+  q=s.match(/(?:search|google|सर्च)\s+(?:for\s+)?(.+)/)||s.match(/(.+?)\s+(?:सर्च करो|खोजो)/);
+  if(q){const u='https://www.google.com/search?q='+encodeURIComponent(q[1]);return say('Searching Google for '+q[1]+'.',{label:'OPEN RESULTS',fn:()=>location.href=u});}
+  // open app
+  const app=findApp(s);
+  if(app&&(OPEN.test(s)||s.split(/\s+/).length<=2))return launch(app);
+  if(OPEN.test(s))return say(hi?'मैंने सुना "'+raw+'", पर यह ऐप मेरी सूची में नहीं है। कोशिश करें: कैमरा, सेटिंग्स, घड़ी, व्हाट्सएप, यूट्यूब।':'I heard "'+raw+'", but that app is not in my list. Try Camera, Settings, Clock, WhatsApp or YouTube.');
+  // online knowledge (Wikipedia)
+  const topic=s.replace(/^(who is|who was|what is|what are|tell me about|about|कौन है|क्या है|के बारे में बताओ)\s*/,'').replace(/\s*(कौन है|क्या है|के बारे में बताओ|कौन थे)$/,'').replace(/\b(kaun hai|kya hai|kaun tha|ke bare me batao|ke baare mein batao|batao|bataiye)\b/g,'').replace(/[?।.]$/,'').trim();
+  const gurl='https://www.google.com/search?q='+encodeURIComponent(raw);
+  const isQ=/^(who|what|when|where|why|how|tell me|define|explain|meaning of)\b|कौन|क्या|कब|कहाँ|क्यों|कैसे|बताओ|\b(kaun|kya|kab|kahan|kyun|kaise|batao|bare me|baare mein)\b/.test(s);
+  if(!isQ)return say(hi?'मुझे यह समझ नहीं आया। क्या Google पर खोजूँ?':'I did not understand that. Want me to search Google?',{label:'SEARCH GOOGLE',fn:()=>NB?NB.openUrl(gurl):(location.href=gurl)});
+  if(!navigator.onLine)return say(hi?'मैं ऑफ़लाइन हूँ। समय, तारीख, बैटरी, कैलकुलेटर और ऐप खोलना काम करेगा।':'I am offline. Time, date, battery, maths and opening apps still work.');
+  try{
+    const lang=hi?'hi':'en';
+    const sr=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srlimit=1&format=json&origin=*&srsearch='+encodeURIComponent(topic));
+    const sj=await sr.json();const title=sj.query.search[0]&&sj.query.search[0].title;
+    if(!title)throw 0;
+    const r=await fetch('https://'+lang+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title));
+    const j=await r.json();
+    if(!j.extract)throw 0;
+    const sentences=j.extract.split(/(?<=[.।])\s/).slice(0,2).join(' ');
+    return say(sentences);
+  }catch(_){return say(hi?'मुझे इसका जवाब नहीं मिला। कृपया दूसरे शब्दों में पूछें।':'I could not find an answer to that. Try rephrasing, or ask me to search Google.');}
+}
+
+/* ---------- Calls, SMS, WhatsApp, contacts, WiFi, Bluetooth (Android app only) ---------- */
+const WA='(?:whatsapp|whats app|व्हाट्सएप|व्हाट्सऐप|वॉट्सऐप|व्हाट्सअप|वाट्सएप)',SM='(?:sms|text|message|msg|मैसेज|मेसेज|एसएमएस)',DO='(?:bhejo|bhej do|karo|kar do|भेजो|भेज दो|करो|कर दो)';
+let contactsCache=null,contactsWait=null,lastCmd={};
+function getContacts(){
+  return new Promise(res=>{
+    if(contactsCache)return res(contactsCache);
+    contactsWait=res;NB.getContacts();
+    setTimeout(()=>{if(contactsWait===res){contactsWait=null;res(null);}},60000);
+  });
+}
+function gotContacts(v){
+  try{contactsCache=JSON.parse(v);}catch(_){contactsCache=[];}
+  setTimeout(()=>contactsCache=null,60000);
+  if(contactsWait){const w=contactsWait;contactsWait=null;w(contactsCache);}
+}
+function permDenied(p){
+  if(contactsWait){const w=contactsWait;contactsWait=null;w(null);return;}
+  if(p==='RECORD_AUDIO'&&cfg.wake){cfg.wake=false;saveCfg();if(screen==='system')renderSys();}
+  const nm={RECORD_AUDIO:'Microphone',CALL_PHONE:'Call',SEND_SMS:'SMS',READ_CONTACTS:'Contacts',BLUETOOTH_CONNECT:'Bluetooth'}[p]||'This';
+  say(nm+' permission was denied. You can allow it in Android Settings → Apps → JARVIS → Permissions.',{label:'OPEN SETTINGS',fn:()=>NB.openAppSettings()});
+}
+function cmdDone(r){
+  const n=lastCmd.name||'';
+  if(r.what==='call'){return r.res==='ok'?showResult('Calling '+n):say('I could not place the call.');}
+  if(r.what==='sms'){return r.res==='ok'?say('SMS sent to '+n+'.'):say('The SMS could not be sent. Check that this phone has a SIM and signal.');}
+  if(r.what==='wa'){
+    if(r.res==='notinstalled')return say('WhatsApp is not installed on this phone.');
+    if(r.res==='fail')return say('I could not open WhatsApp.');
+    if(r.res==='auto')return say('Sending your WhatsApp message to '+n+'.');
+    return say('WhatsApp is open with your message ready. Tap send. To let me send it automatically, turn on JARVIS in Accessibility settings.',{label:'ENABLE AUTO-SEND',fn:()=>NB.openAccessibilitySettings()});
+  }
+  if(r.what==='wifi'){
+    if(r.res==='done')return say('WiFi turned '+r.extra+'.');
+    if(r.res==='panel')return say('Android does not let apps switch WiFi directly. I opened the WiFi panel, tap the switch there.');
+    return say('I could not change WiFi.');
+  }
+  if(r.what==='bt'){
+    if(r.res==='done')return say('Bluetooth turned '+r.extra+'.');
+    if(r.res==='already')return say('Bluetooth is already '+r.extra+'.');
+    if(r.res==='prompt')return say('Tap Allow on the screen to turn Bluetooth on.');
+    if(r.res==='settings')return say('Android does not let apps turn Bluetooth off directly. I opened Bluetooth settings.');
+    if(r.res==='none')return say('This phone has no Bluetooth.');
+    return say('I could not change Bluetooth.');
+  }
+}
+const dial=p=>p.replace(/[^\d+*#]/g,'');
+const cleanName=n=>n.replace(/\b(to|my|please|the|ko|now)\b/g,' ').replace(/(^|\s)को(?=\s|$)/g,' ').replace(/\s+/g,' ').trim();
+function matchContact(q,list){
+  const k=norm(q),sk=skel(q);let best=[],bs=99;
+  for(const c of list){
+    const n=norm(c.n);let sc=99;
+    if(!n)continue;
+    if(n===k)sc=0;
+    else if(n.includes(k)||(k.includes(n)&&n.length>=3))sc=1;
+    else if(sk.length>=1){
+      const ty=x=>x.replace(/y$/,''),cs=skel(c.n),f=skel(c.n.split(/\s+/)[0]);
+      if(ty(sk)&&(ty(sk)===ty(cs)||ty(sk)===ty(f)))sc=2;
+      else if(sk.length>=2){
+        if(cs.length>=2){const d=lev(sk,cs);if(d<=tol(cs))sc=2+d;}
+        if(f.length>=2){const d=lev(sk,f);if(d<=tol(f))sc=Math.min(sc,2+d);}
+      }
+    }
+    if(sc<bs){bs=sc;best=[c];}else if(sc===bs&&sc<99)best.push(c);
+  }
+  return bs<99?best:[];
+}
+async function resolveTarget(nameRaw){
+  const name=cleanName(nameRaw),dig=name.replace(/[\s\-]/g,'');
+  if(/^\+?\d{6,14}$/.test(dig))return {name:dig,num:dig};
+  const list=await getContacts();
+  if(!list){say('I need Contacts permission to find '+name+'.',{label:'OPEN SETTINGS',fn:()=>NB.openAppSettings()});return null;}
+  const m=matchContact(name,list);
+  if(!m.length){say('I could not find "'+name+'" in your contacts.');return null;}
+  if(new Set(m.map(c=>norm(c.n))).size>1){say('I found several matches: '+[...new Set(m.map(c=>c.n))].slice(0,4).join(', ')+'. Please say the full name.');return null;}
+  return {name:m[0].n,num:m[0].p};
+}
+const orig=(raw,seg)=>{const i=raw.toLowerCase().indexOf(seg);return i>=0?raw.slice(i,i+seg.length):seg;};
+function waNum(p){
+  let d=p.replace(/[^\d+]/g,'');
+  if(d.startsWith('+'))return d.slice(1);
+  d=d.replace(/^00/,'');
+  if(d.length===11&&d[0]==='0')d=d.slice(1);
+  if(d.length===10)d='91'+d; /* assumes India (+91) for 10-digit numbers */
+  return d;
+}
+async function comm(raw){
+  const s=raw.toLowerCase().trim().replace(/[.!?।]+$/,''),hi=hasDev.test(raw),T=(e,h)=>hi?h:e;
+  if(!NB){   /* browser / web app: WiFi and Bluetooth cannot be switched, but their settings screens can be opened */
+    const w=/wi[\s-]?fi|वाई[\s-]?फाई/.test(s)&&!/password|speed|name|पासवर्ड/.test(s),b=!w&&/bluetooth|ब्लूटूथ|ब्लुटूथ/.test(s);
+    if(!w&&!b)return false;
+    const nm=w?'WiFi':'Bluetooth';
+    launchWeb({label:nm+' settings',i:w?'android.settings.WIFI_SETTINGS':'android.settings.BLUETOOTH_SETTINGS'},
+      T('A browser cannot switch '+nm+' on or off by itself, so I am opening its settings screen.','ब्राउज़र '+(w?'वाईफाई':'ब्लूटूथ')+' खुद चालू-बंद नहीं कर सकता, इसलिए उसकी सेटिंग खोल रहा हूँ।'));
+    return true;
+  }
+  let m;
+  const off=/\b(off|disable|close|stop|band)\b|बंद|ऑफ/.test(s),on=/\b(on|enable|start|chalu)\b|चालू|चालु|ऑन/.test(s);
+  if(locked()&&(/wi[\s-]?fi|वाई[\s-]?फाई|bluetooth|ब्लूटूथ|ब्लुटूथ|whatsapp|व्हाट्सएप|वॉट्सएप|व्हाट्सऐप/.test(s)||/(?:number\s+of|contact\s+(?:of|for)|find contact)|\b(?:ka|का)\s+(?:phone\s+)?(?:number|नंबर|नम्बर)|(?:'s| s)\s+(?:phone\s+)?number$/.test(s))){say(LOCKMSG(hi));return true;}
+
+  /* WiFi / Bluetooth */
+  if(/wi[\s-]?fi|वाई[\s-]?फाई/.test(s)&&!/password|speed|name|पासवर्ड/.test(s)){
+    if(!on&&!off){say(T('Say "WiFi on" or "WiFi off".','"वाईफाई चालू करो" या "वाईफाई बंद करो" बोलें।'));return true;}
+    lastCmd={};NB.wifi(!off);return true;
+  }
+  if(/bluetooth|ब्लूटूथ|ब्लुटूथ/.test(s)){
+    if(!on&&!off){say(T('Say "Bluetooth on" or "Bluetooth off".','"ब्लूटूथ चालू करो" या "ब्लूटूथ बंद करो" बोलें।'));return true;}
+    lastCmd={};NB.bluetooth(!off);return true;
+  }
+
+  /* contact number lookup */
+  m=s.match(/^(?:what(?:'s| is)(?: the)?\s+)?(?:phone\s+)?(?:number\s+of|contact\s+(?:of|for)|find contact)\s+(.+)$/)
+   ||s.match(/^(.+?)\s+(?:ka|का)\s+(?:phone\s+)?(?:number|नंबर|नम्बर)(?:\s+(?:batao|bata do|kya hai|बताओ|बता दो|क्या है))?$/)
+   ||s.match(/^(?:what(?:'s| is)\s+)?(.+?)(?:'s| s)\s+(?:phone\s+)?number$/);
+  if(m){const t=await resolveTarget(m[1]);if(!t)return true;say(t.name+': '+t.num);return true;}
+
+  /* WhatsApp message */
+  m=s.match(new RegExp('^(?:send\\s+(?:an?\\s+)?)?'+WA+'\\s+(?:message\\s+)?(?:to\\s+)?(.+?)\\s+(?:saying|say|that)\\s+(.+)$'))
+   ||s.match(new RegExp('^(.+?)\\s+(?:ko|को)\\s+'+WA+'\\s*(?:पर|par|pe|me|में)?\\s*(?:message|msg|मैसेज|मेसेज)?\\s*'+DO+'?\\s*(?:ki|कि|ke|that)?\\s+(.+)$'));
+  if(m){
+    const t=await resolveTarget(m[1]);if(!t)return true;
+    const num=waNum(t.num),body=orig(raw,m[2]);
+    lastCmd={name:t.name};
+    say(T('Send WhatsApp to '+t.name+': "'+body+'"?','व्हाट्सएप भेजूँ '+t.name+' को: "'+body+'"?'),{label:'SEND WHATSAPP',fn:()=>NB.whatsapp(num,body,NB.hasAccessibility())});
+    return true;
+  }
+
+  /* SMS */
+  m=s.match(new RegExp('^(?:send\\s+(?:an?\\s+)?)?'+SM+'\\s+(?:to\\s+)?(.+?)\\s+(?:saying|say|that)\\s+(.+)$'))
+   ||s.match(new RegExp('^(.+?)\\s+(?:ko|को)\\s+'+SM+'\\s*'+DO+'?\\s*(?:ki|कि|ke|that)?\\s+(.+)$'));
+  if(m){
+    const t=await resolveTarget(m[1]);if(!t)return true;
+    const body=orig(raw,m[2]);lastCmd={name:t.name};
+    say(T('Send SMS to '+t.name+': "'+body+'"?','एसएमएस भेजूँ '+t.name+' को: "'+body+'"?'),{label:'SEND SMS',fn:()=>NB.sendSms(dial(t.num),body)});
+    return true;
+  }
+
+  /* message without text */
+  m=s.match(new RegExp('^(?:send\\s+(?:an?\\s+)?)?(?:'+WA+'|'+SM+')\\s+to\\s+(.+)$'));
+  if(m){say(T('What should I say to '+cleanName(m[1])+'? Try: "message '+cleanName(m[1])+' saying hello".','क्या संदेश भेजना है? ऐसे बोलें: "'+cleanName(m[1])+' को मैसेज भेजो कि नमस्ते".'));return true;}
+
+  /* Call */
+  const callPats=[
+    /^(?:please\s+)?(?:call|dial|phone)\s+(?!me\b|back\b)(.+)$/,
+    /^(?!make\b|give\b|video\b|missed\b|a\b)(.+?)\s+(?:ko\s+)?(?:call|phone)\s*(?:karo|kar do|kardo|lagao|laga do|kijiye)?$/,
+    /^(.+?)\s+को\s+(?:कॉल|फोन|फ़ोन)\s*(?:करो|कर दो|लगाओ|लगा दो|कीजिए)?$/,
+    /^(?:कॉल|फोन|फ़ोन)\s+(?:करो\s+)?(.+)$/
+  ];
+  for(const p of callPats){
+    m=s.match(p);
+    if(m){
+      const t=await resolveTarget(m[1]);if(!t)return true;
+      lastCmd={name:t.name};
+      say(T('Calling '+t.name+'.','कॉल कर रहा हूँ: '+t.name));
+      setTimeout(()=>NB.callNumber(dial(t.num)),1400);
+      return true;
+    }
+  }
+  return false;
+}
+
+/* ---------- Permission switches (Settings) ---------- */
+const PROWS=[['mic','🎙','Microphone','Voice commands and "Hey Jarvis"'],['call','📞','Phone calls','Call contacts by voice'],['sms','💬','SMS','Send messages by voice'],['contacts','👥','Contacts','Find names and numbers'],['notifications','🔔','Notifications','Shows "JARVIS is listening"'],['bluetooth','🔵','Bluetooth','Turn Bluetooth on or off'],['overlay','🪟','Display over other apps','Open JARVIS over other apps'],['battery','🔋','Battery unrestricted','Keeps "Hey Jarvis" running'],['accessibility','♿','Accessibility','WhatsApp auto-send']];
+function togglePerm(k,on){
+  if(k==='overlay'){NB.openOverlaySettings();toast('Switch JARVIS '+(on?'OFF':'ON')+', then come back.');return;}
+  if(k==='accessibility'){NB.openAccessibilitySettings();toast('Switch JARVIS '+(on?'OFF':'ON')+', then come back.');return;}
+  if(k==='battery'){if(on){NB.openBatterySettings();toast('Choose JARVIS and set it to Optimized, then come back.');}else NB.requestBattery();return;}
+  if(on){NB.openAppSettings();toast('Tap Permissions and set '+PNAME[k]+' to Don\'t allow. Android only lets you turn it off there.');return;}
+  NB.askPerm(k);
+}
+let micPerm='unknown',micQ=false;
+function browserMic(on){
+  if(on){toast('To turn it off: tap the lock icon in the address bar → Permissions → Microphone → Block.');return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('This browser cannot access the microphone.');return;}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{s.getTracks().forEach(t=>t.stop());micPerm='granted';if(screen==='system')renderSys();})
+   .catch(()=>{micPerm='denied';toast('Microphone is blocked. Tap the lock icon in the address bar → Permissions → Microphone → Allow.');if(screen==='system')renderSys();});
+}
+function watchMic(){
+  if(micQ||!navigator.permissions||!navigator.permissions.query)return;micQ=true;
+  navigator.permissions.query({name:'microphone'}).then(r=>{micPerm=r.state;r.onchange=()=>{micPerm=r.state;if(screen==='system')renderSys();};if(screen==='system')renderSys();}).catch(()=>{});
+}
+/* ---------- One-tap setup wizard (Android app) ---------- */
+let setupStep=null;
+const PNAME={mic:'Microphone',call:'Calls',sms:'SMS',contacts:'Contacts',notifications:'Notifications',bluetooth:'Bluetooth',overlay:'Display over other apps',battery:'Battery: Unrestricted',accessibility:'Accessibility (WhatsApp auto-send)'};
+function startSetup(){
+  go('chat');setupStep='runtime';
+  bubble('Setting everything up. Tap "Allow" on each popup, and turn the switch ON on the screens I open.','j');
+  NB.setupAll();
+}
+function setupNext(){
+  let st={};try{st=JSON.parse(NB.permStatus());}catch(e){}
+  if(setupStep==='runtime'){setupStep='overlay';if(!st.overlay){toast('Turn ON "Allow display over other apps" for JARVIS, then come back.');NB.openOverlaySettings();return;}}
+  if(setupStep==='overlay'){setupStep='battery';if(!st.battery){NB.requestBattery();return;}}
+  if(setupStep==='battery'){setupStep='a11y';if(!st.accessibility){toast('Turn ON JARVIS in Accessibility (needed only for WhatsApp auto-send), then come back.');NB.openAccessibilitySettings();return;}}
+  if(setupStep==='a11y'){
+    setupStep=null;localStorage.jsetup='1';
+    cfg.wake=true;saveCfg();NB.setWake(true,LANGS[cfg.lang].c);
+    try{st=JSON.parse(NB.permStatus());}catch(e){}
+    const miss=Object.keys(st).filter(k=>!st[k]).map(k=>PNAME[k]||k);
+    go('chat');
+    if(!miss.length)say('All set, '+NAME+'. Say "Hey Jarvis" from anywhere.');
+    else say('Setup finished. Still off: '+miss.join(', ')+'. If an option is greyed out, open App info → ⋮ → "Allow restricted settings", then try again.',{label:'OPEN APP SETTINGS',fn:()=>NB.openAppSettings()});
+  }
+}
+/* ---------- "Hey Jarvis" hands-free wake word (Android app) ---------- */
+function setWake(on){
+  cfg.wake=on;saveCfg();NB.setWake(on,LANGS[cfg.lang].c);
+  if(on&&!NB.hasOverlay()){go('chat');say('For "Hey Jarvis" to open JARVIS while you use other apps, allow "Display over other apps". Without it you will get a tap-to-open notification instead.',{label:'ALLOW',fn:()=>NB.openOverlaySettings()});}
+}
+function wakeState(v){
+  if(v==='off')toast('Hey Jarvis is off.');
+  else if(v==='on')toast('Listening for "Hey Jarvis".');
+  else if(v==='on-nooverlay')toast('Hey Jarvis is on (tap-to-open mode).');
+  else if(v==='fail'){cfg.wake=false;saveCfg();toast('Could not start background listening.');}
+  if(screen==='system')renderSys();
+}
+function onWake(cmd){
+  cmd=(cmd||'').trim();
+  startSession();
+  if(state==='speaking')stopTalk();
+  if(cmd){go('chat');return handle(cmd,true);}
+  setTimeout(listen,500);
+}
+async function route(raw){
+  const s=raw.toLowerCase().trim(),hi=hasDev.test(raw);
+  if(pendingSms&&Date.now()-pendingSms.t<30000){
+    if(YES.test(s)){const f=pendingSms.fn;pendingSms=null;f();return;}
+    if(NO.test(s)){pendingSms=null;return say(hi?'ठीक है, रद्द कर दिया।':'Okay, cancelled.');}
+  }
+  let m=s.match(/(?:remember|yaad rakho|याद रखो|याद रखना)\s*(?:that\s*)?(.+)/);
+  if(m){mem.push(m[1]);saveMem();return say(hi?'ठीक है, मैं याद रखूँगा।':'Noted. I will remember that.');}
+  if(/what do you remember|क्या याद है|क्या याद रखा/.test(s))return say(mem.length?mem.slice(-5).join('. '):(hi?'अभी कुछ याद नहीं है।':'I have nothing stored yet.'));
+  m=s.match(/(?:call me|my name is|मेरा नाम)\s+(.+?)(?:\s+है)?$/);
+  if(m){NAME=m[1].replace(/\b\w/g,c=>c.toUpperCase());localStorage.jn=NAME;return say('Understood. I will call you '+NAME+'.');}
+  try{if(await comm(raw))return;}catch(e){return say('Something went wrong with that command.');}
+  if(locked()&&(OPEN.test(s)||findApp(s)||/\b(search|google|play|youtube|camera|settings)\b|सर्च|खोजो|चला|बजा|कैमरा/.test(s)))return say(LOCKMSG(hi));
+  if(NB&&OPEN.test(s)&&!findApp(s)){
+    const nm=s.replace(OPEN,'').replace(/\b(the|app|please)\b|खोलो|खोल दो|ऐप|एप/g,'').trim();
+    if(nm){if(NB.openApp('',nm,''))return opened(nm);const fa=fuzzyInstalled(nm);if(fa&&NB.openPkg(fa.p))return opened(fa.l);}
+  }
+  return route0(raw);
+}
+
+async function weather(hi){
+  if(!navigator.onLine)return say(hi?'मौसम के लिए इंटरनेट चाहिए।':'I need internet for the weather.');
+  try{
+    const ip=await (await fetch('https://ipapi.co/json/')).json();
+    const w=await (await fetch('https://api.open-meteo.com/v1/forecast?latitude='+ip.latitude+'&longitude='+ip.longitude+'&current=temperature_2m,weather_code&timezone=auto')).json();
+    const c=w.current,tp=Math.round(c.temperature_2m),k=c.weather_code,i=k===0?0:k<4?1:k<50?2:k<70?3:k<80?4:k<90?5:6;
+    const en=['clear sky','partly cloudy','foggy','rainy','snowy','showery','stormy'],h=['साफ़ आसमान','आंशिक बादल','कोहरा','बारिश','बर्फ़','बौछारें','तूफ़ान'];
+    const city=ip.city||'your area';
+    return say(hi?city+' के आसपास अभी '+tp+'°C है, '+h[i]+'। (लोकेशन अनुमानित है)':'About '+tp+'°C near '+city+', '+en[i]+'. Location is approximate.');
+  }catch(e){return say(hi?'अभी मौसम नहीं मिल पाया।':'I could not get the weather right now.');}
+}
+async function handle(text,voice){
+  lastVoice=!!voice;bubble(text,'u');setState('thinking');
+  await new Promise(r=>setTimeout(r,400));
+  try{await route(text);}catch(e){say('Something went wrong. Please try again.');}
+  if(state==='thinking')setState('idle');
+}
+
+/* ---- apps screen ---- */
+let tabA='inst',allApps=null;
+/* ---- My Apps (browser / web app): a browser cannot list installed apps, so you add the ones you use ---- */
+let myApps=[];try{myApps=JSON.parse(localStorage.japps||'[]').filter(a=>a&&a.l&&a.p);}catch(e){}
+const saveMine=()=>{try{localStorage.japps=JSON.stringify(myApps);}catch(e){}};
+const mineApp=a=>/^[a-z][a-z0-9+.-]*:/i.test(a.p)?{n:[a.l.toLowerCase()],label:a.l,url:a.p,mine:1}:{n:[a.l.toLowerCase()],label:a.l,pkg:a.p,mine:1};
+function syncMine(){for(let i=APPS.length-1;i>=0;i--)if(APPS[i].mine)APPS.splice(i,1);if(!NB)myApps.forEach(a=>APPS.unshift(mineApp(a)));}
+function drawMine(L){
+  const f=document.createElement('div');f.className='mf';
+  f.innerHTML='<p>A browser cannot see which apps are installed, so add the ones you use. Then tap them here or say “open &lt;name&gt;”.</p>'
+   +'<input id="mn" placeholder="App name (e.g. Paytm)" autocomplete="off"><input id="mp" placeholder="Package name or link (e.g. net.one97.paytm)" autocomplete="off" autocapitalize="off" spellcheck="false">'
+   +'<button id="ma">＋ ADD APP</button><small>The package name is in the app’s Play Store link, after “id=”. The Quick Actions tab already has the popular apps.</small>';
+  L.appendChild(f);
+  $('ma').onclick=()=>{const n=$('mn').value.trim(),p=$('mp').value.trim();
+    if(!n||!p||/\s/.test(p)){toast('Enter the app name and its package name or link (no spaces).');return;}
+    myApps=myApps.filter(a=>a.l.toLowerCase()!==n.toLowerCase());myApps.push({l:n,p});saveMine();syncMine();drawApps();toast(n+' added.');};
+  myApps.forEach(a=>{addRow(a.l,()=>launch(mineApp(a)));
+    const x=document.createElement('button');x.className='pl';x.textContent='✕';x.setAttribute('aria-label','Remove '+a.l);
+    x.onclick=ev=>{ev.stopPropagation();myApps=myApps.filter(z=>z!==a);saveMine();syncMine();drawApps();};L.lastChild.appendChild(x);});
+}
+function addRow(name,fn,pkg,i){
+  const r=document.createElement('div');r.className='ar';
+  const ic=document.createElement('span');ic.className='ic';ic.textContent=name[0];
+  const sp=document.createElement('span');sp.textContent=name;
+  const b=document.createElement('button');b.className='pl';b.textContent='▶';b.setAttribute('aria-label','Open '+name);
+  r.onclick=fn;r.append(ic,sp,b);$('al').appendChild(r);
+  if(pkg)setTimeout(()=>{try{const d=NB.getIcon(pkg);if(d){ic.textContent='';ic.style.backgroundImage='url(data:image/png;base64,'+d+')';}}catch(e){}},25*i);
+}
+function drawApps(){
+  const L=$('al');L.innerHTML='';
+  if(tabA==='inst'){
+    if(!NB){drawMine(L);return;}
+    if(!allApps)allApps=JSON.parse(NB.getApps());
+    allApps.forEach((a,i)=>addRow(a.l,()=>{if(NB.openPkg(a.p))opened(a.l);else toast('Could not open '+a.l);},a.p,i));
+  }else APPS.forEach(a=>addRow(a.label,()=>launch(a)));
+}
+$('t1').onclick=()=>{tabA='inst';$('t1').className='on';$('t2').className='';drawApps();};
+$('t2').onclick=()=>{tabA='quick';$('t2').className='on';$('t1').className='';drawApps();};
+if(!NB)$('t1').textContent='MY APPS';
+
+/* ---- system screen ---- */
+function renderSys(){
+  const L=$('sl');L.innerHTML='';
+  const row=(ic,title,sub,fn,key)=>{
+    const r=document.createElement('div');r.className='sr';
+    r.innerHTML='<span class="g">'+ic+'</span><div><b></b><small></small></div>';
+    r.querySelector('b').textContent=title;r.querySelector('small').textContent=sub;
+    if(key){const s=document.createElement('button');s.className='sw'+(cfg[key]?' on':'');s.setAttribute('aria-label',title);r.appendChild(s);
+      r.onclick=()=>{cfg[key]=!cfg[key];saveCfg();renderSys();};}
+    else{const c=document.createElement('span');c.textContent='›';c.style.color='var(--dim)';r.appendChild(c);r.onclick=()=>{fn();saveCfg();renderSys();};}
+    L.appendChild(r);
+  };
+  row('🔴','Live Mode',liveSub(),()=>setLive(!cfg.live));
+  row('🎙',"Voice Settings",NAME+"'s voice · Speed: "+SPN[SP.indexOf(cfg.speed)],()=>{cfg.speed=SP[(SP.indexOf(cfg.speed)+1)%3];speak('Voice speed set to '+SPN[SP.indexOf(cfg.speed)]+'.');});
+  row('🌐','Language',LANGS[cfg.lang].n+' (voice input)',()=>{cfg.lang^=1;if(NB&&cfg.wake)NB.setWake(true,LANGS[cfg.lang].c);});
+  row('🧠','AI Personality',PERS[cfg.pers],()=>{cfg.pers^=1;toast(greet());});
+  row('🎨','Theme',THEMES[cfg.theme][0],()=>{cfg.theme=(cfg.theme+1)%3;applyTheme();});
+  row('📳','Haptic Feedback','Vibrate on taps',null,'haptic');
+  row('🔊','Voice Feedback','Speak replies aloud',null,'voiceFb');
+  row('🎧','Auto Listen','Keep listening after each voice reply',null,'auto');
+  if(NB){
+    let ps={};try{ps=JSON.parse(NB.permStatus());}catch(e){}const pv=Object.values(ps);
+    row('⚡','One-tap Setup',pv.filter(Boolean).length+' of '+pv.length+' permissions ready · tap to set up all',startSetup);
+    row('👂','Hey Jarvis (hands-free)',cfg.wake?'ON · say "Hey Jarvis" from anywhere · tap to turn off':'OFF · tap to listen for "Hey Jarvis" in background',()=>setWake(!cfg.wake));
+    if(cfg.wake)row('🔋','Keep it running','Set battery to Unrestricted so Android does not stop it',()=>NB.openBatterySettings());
+  }
+  if(!NB&&!ENV.wrapper)row('⬇️','Install JARVIS app',ENV.pwa?'Installed · opens full-screen like a normal app':'Add to your home screen. No APK needed, works offline',installApp);
+  if(NB&&!allApps){try{allApps=JSON.parse(NB.getApps());}catch(e){}}
+  const swRow=(ic,title,sub,on,fn)=>{
+    const r=document.createElement('div');r.className='sr';
+    r.innerHTML='<span class="g">'+ic+'</span><div><b></b><small></small></div>';
+    r.querySelector('b').textContent=title;r.querySelector('small').textContent=sub;
+    const s=document.createElement('button');s.className='sw'+(on?' on':'');s.setAttribute('aria-label',title);r.appendChild(s);
+    r.onclick=()=>fn(on);L.appendChild(r);
+  };
+  const hd=document.createElement('div');hd.textContent='PERMISSIONS';hd.style.cssText='padding:14px 18px 4px;font:700 12px Orbitron,sans-serif;letter-spacing:2px;color:var(--dim)';L.appendChild(hd);
+  if(NB){
+    let ps={};try{ps=JSON.parse(NB.permStatus());}catch(e){}
+    PROWS.forEach(([k,ic,t,sub])=>swRow(ic,t,sub,!!ps[k],on=>togglePerm(k,on)));
+  }else{
+    watchMic();
+    swRow('🎙','Microphone',micPerm==='granted'?'Allowed for this page':micPerm==='denied'?'Blocked · tap to allow':'Tap to allow voice commands',micPerm==='granted',browserMic);
+    row('📱','More permissions',NOBR.perms,()=>toast(NOBR.permsToast));
+  }
+  row('📱','App Access',NB?(allApps?allApps.length:0)+' installed apps visible':NOBR.apps,()=>{if(NB){allApps=null;go('apps');}else{tabA='inst';$('t1').className='on';$('t2').className='';go('apps');}});
+  const envTxt=NB?'Android APK · native bridge v'+ENV.ver:ENV.wrapper?'Android WebView · no native bridge':ENV.pwa?'Installed web app':'Web browser';
+  row('ℹ️','About JARVIS','v1.0.0 · Anshu Edition · '+envTxt,()=>toast('JARVIS – Anshu Edition v1.0.0 · '+envTxt));
+}
+
+/* ---------- LIVE MODE ----------
+   Android: switch ON = JARVIS waits in the background and wakes ONLY when you say "Hello Jarvis" / "Suno Jarvis".
+   Then a live session runs (keeps listening, you can interrupt it). After a few quiet seconds, or on "bye", it goes
+   back to standby. The switch itself stays ON until YOU turn it OFF.
+   Browser: a page cannot hear you from outside, so the session runs for as long as Live mode is ON. */
+let fg=true,wl=null;
+const vis=()=>NB?fg:document.visibilityState==='visible';
+const act=()=>!!cfg.live&&(NB?sess:true);          // is a live conversation running right now?
+const nrm=s=>(s||'').toLowerCase().replace(/[^a-z0-9ऀ-ॿ]/g,'');
+function isEcho(v){const a=nrm(curSpeech),b=nrm(v);return b.length>=3&&a.includes(b);}
+async function keepAwake(on){try{if(on&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>{wl=null;};}else if(!on&&wl){await wl.release();wl=null;}}catch(_){wl=null;}}
+function screenOn(on){if(NB)NB.keepScreen(on);else keepAwake(on);}
+document.addEventListener('visibilitychange',()=>{if(act()&&document.visibilityState==='visible'){keepAwake(true);liveNext(700);}});
+function liveUI(){const on=!!cfg.live;$('lv').classList.toggle('on',on);$('lvsw').classList.toggle('on',on);$('lv').setAttribute('aria-checked',on);
+  $('lvs').textContent=!on?'OFF · tap to turn on':!NB?'ON · always listening on this page':sess?'ACTIVE · listening · speak anytime to interrupt':'ON · standby · say "Hello Jarvis" or "Suno Jarvis"';
+  if(screen==='system')renderSys();}
+function liveSub(){return !cfg.live?'OFF · tap to turn on':!NB?'ON · always listening on this page · tap to turn off':'ON · stays on until you turn it off · JARVIS wakes only when you say "Hello Jarvis" or "Suno Jarvis" · tap to turn off';}
+function liveStay(){return act();}   // in a live session the screen you are on stays as it is
+function liveNext(d){clearTimeout(liveNext.h);if(!act())return;
+  liveNext.h=setTimeout(()=>{if(act()&&vis()&&!listening&&state==='idle'&&screen!=='system')listen();},d==null?500:d);}
+function bargeStart(){if(act()&&NB&&vis()&&state==='speaking'&&!listening)NB.listenBarge(LANGS[cfg.lang].c);}
+function startSession(){if(!cfg.live||!NB)return;sess=true;quiet=0;errN=0;screenOn(true);liveUI();}
+function endSession(){
+  if(!NB)return;
+  sess=false;quiet=0;errN=0;clearTimeout(liveNext.h);liveUI();
+  NB.cancelListening();NB.stopSpeak();listening=false;setState('idle');screenOn(false);
+  toast('JARVIS is on standby · say "Hello Jarvis"');
+  setTimeout(()=>{if(!sess&&cfg.live)NB.standby();},700);   // back to what you were doing; the background listener takes over
+}
+function liveFinal(v){
+  quiet=0;errN=0;
+  if(pendingSms&&Date.now()-pendingSms.t<30000&&(YES.test(v.trim())||NO.test(v.trim())))return false;
+  if(NB&&/^\s*(bye|bye bye|goodbye|good bye|alvida|ok bye|that'?s all|standby|so jao|बाय|अलविदा|सो जाओ)(\s+jarvis)?\s*[.!]?\s*$/i.test(v)){endSession();return true;}
+  if(/^\s*(stop|ruko|ruk jao|chup|chup ho jao|band karo|bas|बस|रुको|चुप)\s*[.!]?\s*$/i.test(v)){stopTalk();liveNext(300);return true;}
+  if(curSpeech&&(state==='speaking'||Date.now()-lastSpeakEnd<2500)&&isEcho(v)){liveNext(300);return true;}
+  return false;}
+function liveErr(v){
+  if(state==='speaking'){if(v==='no-speech')setTimeout(bargeStart,300);return true;}
+  setState('idle');
+  if(v==='no-speech'){if(NB&&++quiet>=2){endSession();return true;}liveNext(500);return true;}
+  toast(ERR[v]||ERR.unavailable);
+  if(NB&&(++errN>=3||v==='not-allowed')){endSession();return true;}
+  if(v!=='not-allowed-web')liveNext(5000);
+  return true;}
+function syncLive(){if(!NB)return;const lv=NB.liveWanted();if(lv!==!!cfg.live){cfg.live=lv;saveCfg();}if(!cfg.live)sess=false;liveUI();}
+function setLive(on){
+  cfg.live=!!on;sess=false;quiet=0;errN=0;
+  if(NB){
+    NB.setLive(cfg.live);
+    if(cfg.live&&!cfg.wake){cfg.wake=true;cfg.liveWake=true;NB.setWake(true,LANGS[cfg.lang].c);}
+    else if(!cfg.live&&cfg.liveWake){cfg.wake=false;cfg.liveWake=false;NB.setWake(false,LANGS[cfg.lang].c);}
+  }
+  saveCfg();liveUI();
+  if(cfg.live){
+    toast(NB?'LIVE MODE ON · say "Hello Jarvis" or "Suno Jarvis" from anywhere':'LIVE MODE ON · listening on this page');
+    if(NB&&!NB.hasOverlay())setTimeout(()=>toast('Important: allow "Display over other apps" so JARVIS can open itself when you call it.'),3800);
+    if(!NB){keepAwake(true);if(state==='speaking')bargeStart();else liveNext(300);}
+  }else{
+    clearTimeout(liveNext.h);screenOn(false);
+    if(NB)NB.cancelListening();else if(rec)try{rec.abort();}catch(_){}
+    listening=false;if(state!=='speaking')setState('idle');
+    toast('Live mode is off.');
+  }
+}
+
+/* ---- wiring ---- */
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(state==='speaking')stopTalk();go(b.dataset.go);});
+document.addEventListener('click',e=>{if(cfg.haptic&&navigator.vibrate&&e.target.closest('button'))navigator.vibrate(10);});
+$('mic').onclick=$('mic2').onclick=$('orbw').onclick=()=>{if(state==='speaking'){stopTalk();return;}listen();};
+$('tcam').onclick=()=>handle('open camera');   // blocked by route() while the phone is locked
+$('lv').onclick=()=>setLive(!cfg.live);
+$('sclose').onclick=()=>{if(sess)endSession();else NB&&NB.standby();};
+$('lv').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setLive(!cfg.live);}};
+$('send').onclick=()=>{const v=$('txt').value.trim();if(v){$('txt').value='';handle(v,false);}};
+$('txt').onkeydown=e=>{if(e.key==='Enter')$('send').click();};
+$('clr').onclick=()=>{log.innerHTML='';bubble(greet(),'j');};
+addEventListener('online',status);addEventListener('offline',status);
+applyTheme();status();bubble(greet(),'j');setState('idle');frame();
+if(NB){if(localStorage.jsetup)NB.requestMic();else setTimeout(()=>{go('chat');bubble('Welcome, '+NAME+'! One tap sets up microphone, calls, SMS, contacts, notifications and "Hey Jarvis".','j',{label:'SET UP EVERYTHING',fn:startSetup});},2200);
+  setTimeout(()=>{if(cfg.voiceFb&&!SHEET)speak(greet());},1500);
+  const w=NB.wakeWanted();if(w!==!!cfg.wake){cfg.wake=w;saveCfg();}
+  if(cfg.wake&&!NB.isWake())setTimeout(()=>NB.setWake(true,LANGS[cfg.lang].c),900);}
+/* ---- Web app (PWA): install prompt, offline support, home-screen shortcut ---- */
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(screen==='system')renderSys();});
+addEventListener('appinstalled',()=>{deferredInstall=null;ENV.pwa=true;toast('JARVIS installed.');status();if(screen==='system')renderSys();});
+function installApp(){
+  if(ENV.pwa){toast('JARVIS is already installed on this device.');return;}
+  if(deferredInstall){const d=deferredInstall;deferredInstall=null;d.prompt();d.userChoice.finally(()=>{if(screen==='system')renderSys();});return;}
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent))toast('On iPhone: tap Share, then “Add to Home Screen”.');
+  else toast('Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”.');
+}
+if(!NB&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+if(!NB&&/[?&]action=listen/.test(location.search))setTimeout(()=>{try{listen();}catch(e){}},900);
+syncMine();
+liveUI();if(NB)syncLive();if(cfg.live&&!NB){keepAwake(true);liveNext(1500);}
+setInterval(()=>{if(cfg.live)liveNext(0);},12000);   // safety net: Live mode never goes quiet by itself
+</script></body></html>
